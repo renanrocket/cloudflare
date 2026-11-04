@@ -25,6 +25,14 @@ TUNNEL_TOKEN_3=...
 - Cada túnel é um processo supervisionado: se um cair, só ele reinicia (após 5 s); os outros seguem de pé.
 - Métricas e prontidão do túnel `n` em `127.0.0.1:(20240+n)` do host (`/metrics`, `/ready`).
 
+## CasaOS: não gerenciar este projeto por ele
+
+No servidor o CasaOS mostra este container, mas ele **não é um app do CasaOS** (fica em `~/services`, fora de
+`/var/lib/casaos/apps`). Se ele parecer "inativo" na tela, não use editar/importar/instalar personalizado: isso reescreve o
+`docker-compose.yml`, copia os tokens para `environment:` (que vence o `.env`) e quebrou o túnel em 04/11/2026.
+`docker compose up`, `--build` e `--force-recreate` são seguros e não mexem no arquivo. Para conferir o estado real:
+`docker compose ps` (deve estar `healthy`) e `docker compose logs`. O label `icon` do compose só dá o ícone na vitrine.
+
 ## Como funciona
 
 A imagem oficial do `cloudflared` não tem shell, então o `Dockerfile` copia o binário oficial (versão fixa) para uma imagem

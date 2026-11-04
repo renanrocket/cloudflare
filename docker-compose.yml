@@ -1,5 +1,9 @@
 # Múltiplos túneis Cloudflare num único `docker compose up`.
 # Quantos túneis e quais tokens: só no .env (TUNNEL_COUNT e TUNNEL_TOKEN_1..N). Ver README.md.
+#
+# NÃO editar, importar nem "consertar" este projeto pela interface do CasaOS: ele reescreve este arquivo
+# (cria .bak de root e um bloco x-casaos) e copia os tokens para `environment:`, que tem prioridade sobre o
+# .env e já derrubou o túnel em 04/11/2026. Para mexer: editar aqui/no .env e rodar `docker compose up -d`.
 
 services:
   cloudflared:
@@ -11,6 +15,10 @@ services:
     container_name: cloudflared-tuneis
     restart: unless-stopped
     init: true
+    # Só para a vitrine do CasaOS mostrar o ícone (é o mesmo label `icon` que os apps dele usam).
+    # Não faz o CasaOS gerenciar nem reescrever este projeto.
+    labels:
+      icon: https://dash.cloudflare.com/one/assets/favicons/favicon.ico
     # TUNNEL_COUNT, TUNNEL_TOKEN_1..N e opcionais entram todos pelo .env (qualquer N, sem editar este arquivo).
     env_file:
       - .env
