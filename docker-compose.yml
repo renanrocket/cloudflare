@@ -1,10 +1,32 @@
+# Múltiplos túneis Cloudflare num único `docker compose up`.
+# Quantos túneis e quais tokens: só no .env (TUNNEL_COUNT e TUNNEL_TOKEN_1..N). Ver README.md.
+
 services:
   cloudflared:
-    image: cloudflare/cloudflared:latest
-    container_name: cloudflared
+    build:
+      context: .
+      args:
+        CLOUDFLARED_VERSION: ${CLOUDFLARED_VERSION:-2026.10.0}
+    image: cloudflared-tuneis:${CLOUDFLARED_VERSION:-2026.10.0}
+    container_name: cloudflared-tuneis
     restart: unless-stopped
-    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
+    init: true
+    # TUNNEL_COUNT, TUNNEL_TOKEN_1..N e opcionais entram todos pelo .env (qualquer N, sem editar este arquivo).
     env_file:
       - .env
+    # Rede do próprio servidor (como o container do Big Bear): rotas do painel da Cloudflare que apontam
+    # para localhost:PORTA continuam valendo. O extra_hosts mantém válidas as escritas como host.docker.internal:PORTA.
+    network_mode: ${TUNNEL_NETWORK_MODE:-host}
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
