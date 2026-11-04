@@ -15,10 +15,6 @@ services:
     container_name: cloudflared-tuneis
     restart: unless-stopped
     init: true
-    # Só para a vitrine do CasaOS mostrar o ícone (é o mesmo label `icon` que os apps dele usam).
-    # Não faz o CasaOS gerenciar nem reescrever este projeto.
-    labels:
-      icon: https://dash.cloudflare.com/one/assets/favicons/favicon.ico
     # TUNNEL_COUNT, TUNNEL_TOKEN_1..N e opcionais entram todos pelo .env (qualquer N, sem editar este arquivo).
     env_file:
       - .env
@@ -38,3 +34,24 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+# Título e ícone do cartão na interface do CasaOS, escritos à mão (mesmo padrão do Immich em
+# /DATA/AppData/big-bear-immich-migrado). O docker compose ignora blocos `x-*`; só o CasaOS lê.
+# Nunca use "Salvar" na tela do CasaOS: ele regrava o arquivo e copia os tokens para `environment:`.
+x-casaos:
+  architectures:
+    - amd64
+  author: self
+  category: self
+  description:
+    en_us: Túneis Cloudflare (cloudflared) do servidor.
+  developer: Cloudflare
+  icon: https://dash.cloudflare.com/one/assets/favicons/favicon.ico
+  index: /
+  main: cloudflared
+  port_map: ""
+  scheme: http
+  title:
+    en_us: Cloudflare Tunel
+  tagline:
+    en_us: Túneis Cloudflare
