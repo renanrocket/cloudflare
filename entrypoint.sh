@@ -1,12 +1,14 @@
 #!/bin/sh
 # Sobe TUNNEL_COUNT túneis Cloudflare (um processo cloudflared por TUNNEL_TOKEN_<n>) e
 # supervisiona cada um: se um cair, só ele é reiniciado (após 5 s); os outros seguem de pé.
-# Cada linha de log recebe o prefixo [tunel-<n>]. Métricas de cada túnel em 127.0.0.1:(20240+n).
+# Cada linha de log recebe o prefixo [tunel-<n>]. Métricas de cada túnel em 127.0.0.1:(TUNNEL_METRICS_BASE+n),
+# base 20240 por padrão (troque se outra coisa no host já usa 20241+, ex.: outro cloudflared).
 set -u
 
 COUNT="${TUNNEL_COUNT:-}"
 PROTOCOL="${TUNNEL_PROTOCOL:-http2}"
 LOGLEVEL="${TUNNEL_LOGLEVEL:-info}"
+BASE="${TUNNEL_METRICS_BASE:-20240}"
 
 case "$COUNT" in
     ''|*[!0-9]*)
@@ -18,6 +20,12 @@ if [ "$COUNT" -lt 1 ]; then
     echo "[erro] TUNNEL_COUNT precisa ser >= 1." >&2
     exit 1
 fi
+case "$BASE" in
+    ''|*[!0-9]*)
+        echo "[erro] TUNNEL_METRICS_BASE precisa ser um número (valor atual: '${BASE}')." >&2
+        exit 1
+        ;;
+esac
 
 # Valida todos os tokens antes de subir qualquer túnel (erro claro em vez de container em loop).
 i=1
@@ -33,7 +41,7 @@ done
 executar_tunel() {
     numero="$1"
     token="$2"
-    porta=$((20240 + numero))
+    porta=$((BASE + numero))
     while true; do
         echo "[tunel-${numero}] iniciando (protocolo ${PROTOCOL}, métricas 127.0.0.1:${porta})"
         TUNNEL_TOKEN="$token" cloudflared tunnel --no-autoupdate \

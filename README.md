@@ -23,7 +23,9 @@ TUNNEL_TOKEN_3=...
 - Se `TUNNEL_COUNT` não bater com os tokens (faltou um, ou não é número), o container **não sobe** e diz qual está faltando.
 - Para adicionar um túnel: aumentar `TUNNEL_COUNT`, incluir `TUNNEL_TOKEN_<n>` e rodar `docker compose up -d` (o container é recriado).
 - Cada túnel é um processo supervisionado: se um cair, só ele reinicia (após 5 s); os outros seguem de pé.
-- Métricas e prontidão do túnel `n` em `127.0.0.1:(20240+n)` do host (`/metrics`, `/ready`).
+- Métricas e prontidão do túnel `n` em `127.0.0.1:(20240+n)` do host (`/metrics`, `/ready`). Se essas portas já estiverem
+  em uso (outro `cloudflared` no host, como o do Big Bear durante a troca), mude a base com `TUNNEL_METRICS_BASE`
+  (ex.: `20340` → túnel 1 em `20341`). Sem isso o túnel não abre as métricas e o healthcheck consultaria o outro processo.
 
 ## CasaOS: não gerenciar este projeto por ele
 
