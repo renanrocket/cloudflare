@@ -10,8 +10,8 @@ services:
     build:
       context: .
       args:
-        CLOUDFLARED_VERSION: ${CLOUDFLARED_VERSION:-2026.10.0}
-    image: cloudflared-tuneis:${CLOUDFLARED_VERSION:-2026.10.0}
+        CLOUDFLARED_VERSION: ${CLOUDFLARED_VERSION:-2026.12.0}
+    image: cloudflared-tuneis:${CLOUDFLARED_VERSION:-2026.12.0}
     container_name: cloudflared-tuneis
     restart: unless-stopped
     init: true

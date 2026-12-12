@@ -1,10 +1,10 @@
 # Imagem própria só porque a oficial (distroless) não tem shell, e precisamos de um script que
 # suba N túneis a partir do .env. O binário do cloudflared é o oficial, na versão fixada.
-ARG CLOUDFLARED_VERSION=2026.10.0
+ARG CLOUDFLARED_VERSION=2026.12.0
 
 FROM cloudflare/cloudflared:${CLOUDFLARED_VERSION} AS cloudflared
 
-FROM alpine:3.22
+FROM alpine:3.24
 RUN apk add --no-cache ca-certificates tzdata
 COPY --from=cloudflared /usr/local/bin/cloudflared /usr/local/bin/cloudflared
 COPY entrypoint.sh healthcheck.sh /usr/local/bin/
